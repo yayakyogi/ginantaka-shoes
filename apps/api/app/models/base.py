@@ -61,3 +61,10 @@ def user_fk_field() -> Any:
             Uuid, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
         )
     )
+
+
+def fk_field(target: str, *, ondelete: str, index: bool = True) -> Any:
+    """`uuid NOT NULL REFERENCES <target> ON DELETE <ondelete>`."""
+    return Field(
+        sa_column=Column(Uuid, ForeignKey(target, ondelete=ondelete), nullable=False, index=index)
+    )

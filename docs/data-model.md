@@ -41,15 +41,15 @@ Requesting a new code invalidates (sets `used_at` on) any unused code for the sa
 
 | Column | Type | Rules |
 |---|---|---|
-| name | text | Unique (case-insensitive), 1–50 chars |
-| slug | text | Unique, generated from name |
+| name | text | Unique (case-insensitive, unique index on `lower(name)`), 1–50 chars |
+| slug | text | Unique, generated from name, suffixed `-2`, `-3`… on collision |
 
 ## brands
 
 | Column | Type | Rules |
 |---|---|---|
-| name | text | Unique (case-insensitive), 1–50 chars |
-| slug | text | Unique, generated from name |
+| name | text | Unique (case-insensitive, unique index on `lower(name)`), 1–50 chars |
+| slug | text | Unique, generated from name, suffixed `-2`, `-3`… on collision |
 | logo_key | text, nullable | R2 object key, prefix `brands/{brand_id}/` |
 
 ## products
@@ -59,7 +59,7 @@ Requesting a new code invalidates (sets `used_at` on) any unused code for the sa
 | name | text | 1–150 chars |
 | slug | text | Unique, generated from name, suffixed `-2`, `-3`… on collision |
 | description | text | Optional, max 5,000 chars |
-| price_idr | int | > 0 |
+| price_idr | int | > 0 (check constraint) |
 | category_id | FK → categories | Required. On delete restrict |
 | brand_id | FK → brands | Required. On delete restrict |
 | is_active | bool | Default `false`. Only active products are visible to the public |
@@ -69,10 +69,10 @@ Requesting a new code invalidates (sets `used_at` on) any unused code for the sa
 | Column | Type | Rules |
 |---|---|---|
 | product_id | FK → products | On delete cascade |
-| size_eu | int | 30–50 |
+| size_eu | int | 30–50 (check constraint) |
 | color | text | 1–30 chars |
 | sku | text | Unique across all variants |
-| stock | int | >= 0 |
+| stock | int | >= 0 (check constraint) |
 
 Unique constraint: `(product_id, size_eu, color)`.
 
@@ -82,7 +82,7 @@ Unique constraint: `(product_id, size_eu, color)`.
 |---|---|---|
 | product_id | FK → products | On delete cascade |
 | object_key | text | R2 object key, prefix `products/{product_id}/` |
-| position | int | Gallery order, 0-based, contiguous per product |
+| position | int | Gallery order, 0-based (check `>= 0`), contiguous per product |
 | is_default | bool | Exactly one default per product when the product has images |
 
 ```sql

@@ -19,7 +19,7 @@ This file defines **the order** in which the MVP is built. What to build is defi
 |---|---|---|
 | 0 | Scaffold | Done |
 | 1 | API foundation + auth | Done |
-| 2 | API owner catalog | Not started |
+| 2 | API owner catalog | Done |
 | 3 | API public catalog + cart | Not started |
 | 4 | Dashboard | Not started |
 | 5 | Mobile | Not started |
