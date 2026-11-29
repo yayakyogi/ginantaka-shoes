@@ -3,7 +3,16 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
-from app.routers import auth, me, owner_brands, owner_categories, owner_images, owner_products
+from app.routers import (
+    auth,
+    cart,
+    catalog,
+    me,
+    owner_brands,
+    owner_categories,
+    owner_images,
+    owner_products,
+)
 
 API_TITLE = "Ginantaka Shoes API"
 
@@ -21,6 +30,8 @@ register_error_handlers(app)
 
 app.include_router(auth.router)
 app.include_router(me.router)
+app.include_router(catalog.router)
+app.include_router(cart.router)
 app.include_router(owner_categories.router)
 app.include_router(owner_brands.router)
 app.include_router(owner_products.router)

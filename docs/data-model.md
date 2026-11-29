@@ -112,7 +112,7 @@ Created lazily on the first cart request.
 |---|---|---|
 | cart_id | FK → carts | On delete cascade |
 | variant_id | FK → product_variants | On delete cascade |
-| quantity | int | >= 1 |
+| quantity | int | >= 1 (check constraint) |
 
 Unique constraint: `(cart_id, variant_id)`. Adding an existing variant increases quantity.
 
