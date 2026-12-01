@@ -37,7 +37,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 26
 
       # Same as scripts/db-init.sql, which only runs inside docker compose.
       - name: Create test database
