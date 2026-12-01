@@ -114,6 +114,18 @@ tasks:
     cmds:
       - bun run check
 
+  dashboard:format:
+    desc: Format the dashboard with Prettier (.svelte, .ts, .css, .json)
+    dir: '{{.DASHBOARD_DIR}}'
+    cmds:
+      - bun run format
+
+  dashboard:lint:
+    desc: Check dashboard formatting with Prettier (no writes)
+    dir: '{{.DASHBOARD_DIR}}'
+    cmds:
+      - bun run lint
+
   dashboard:build:
     desc: Build the dashboard as a static SPA into apps/dashboard/build
     dir: '{{.DASHBOARD_DIR}}'
