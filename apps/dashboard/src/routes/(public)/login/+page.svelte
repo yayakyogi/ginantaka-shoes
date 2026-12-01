@@ -26,12 +26,12 @@
 			</Field.FieldSeparator>
 			<Field.Group>
 				<Field.Field>
-					<Field.FieldLabel>Email</Field.FieldLabel>
-					<Input placeholder="janedoe@email.com" required />
+					<Field.FieldLabel for="email">Email</Field.FieldLabel>
+					<Input id="email" type="email" placeholder="janedoe@email.com" required />
 				</Field.Field>
 				<Field.Field>
 					<div class="flex items-center justify-between">
-						<Field.FieldLabel>Password</Field.FieldLabel>
+						<Field.FieldLabel for="password">Password</Field.FieldLabel>
 						<a
 							href="/forgot-password"
 							class="text-muted-foreground hover:underline hover:text-black"
@@ -39,7 +39,7 @@
 							Forgot password?
 						</a>
 					</div>
-					<Input type="password" placeholder="***" required />
+					<Input id="password" type="password" placeholder="***" required />
 				</Field.Field>
 				<Field.Field>
 					<Button>Login</Button>
