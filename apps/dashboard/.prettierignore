@@ -1,0 +1,15 @@
+# Generated / dependencies
+node_modules
+.svelte-kit
+build
+
+# Lockfiles (never hand-edit)
+bun.lock
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+static
+
+# Docs and specs are hand-written
+*.md
