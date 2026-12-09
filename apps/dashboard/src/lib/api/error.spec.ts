@@ -6,6 +6,20 @@ describe('errorMessage', () => {
 		expect(errorMessage('INVALID_CREDENTIALS')).toBe('Email atau password salah');
 	});
 
+	it('D-AUTH-7: each reset error code has its own message', () => {
+		const messages = [
+			errorMessage('RESET_CODE_INVALID'),
+			errorMessage('RESET_CODE_EXPIRED'),
+			errorMessage('RESET_TOO_MANY_ATTEMPTS')
+		];
+		expect(messages).toEqual([
+			'Kode reset salah',
+			'Kode reset sudah kedaluwarsa, minta kode baru',
+			'Terlalu banyak percobaan, minta kode baru'
+		]);
+		expect(new Set(messages).size).toBe(3);
+	});
+
 	it('D-CAT-2: maps CATEGORY_IN_USE', () => {
 		expect(errorMessage('CATEGORY_IN_USE')).toBe('Kategori masih dipakai produk');
 	});
