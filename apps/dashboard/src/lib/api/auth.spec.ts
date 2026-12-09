@@ -4,8 +4,9 @@ vi.mock('$app/navigation', () => ({ goto: vi.fn() }));
 // $app/env/public needs the SvelteKit dev server at runtime; provide a fixed value in tests.
 vi.mock('$app/env/public', () => ({ PUBLIC_API_URL: 'http://api.test' }));
 
-import { login } from './auth.ts';
-import { clearSession, session } from './session.svelte.ts';
+import type { User } from '@ginantaka/api-client';
+import { login, logout } from './auth.ts';
+import { clearSession, session, setTokens } from './session.svelte.ts';
 
 const json = (body: unknown, status = 200) =>
 	new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -70,5 +71,36 @@ describe('login', () => {
 			ok: false,
 			message: 'Terjadi kesalahan, coba lagi'
 		});
+	});
+});
+
+describe('logout', () => {
+	beforeEach(() => {
+		setTokens('a1', 'r1');
+		session.user = owner as User;
+	});
+
+	it('D-AUTH-6: revokes the refresh token and clears the session', async () => {
+		const logoutBodies: unknown[] = [];
+		stubFetch(async (req) => {
+			logoutBodies.push(await req.json());
+			return new Response(null, { status: 204 });
+		});
+
+		await logout();
+
+		expect(logoutBodies).toEqual([{ refresh_token: 'r1' }]);
+		expect(session.accessToken).toBeNull();
+		expect(session.user).toBeNull();
+		expect(localStorage.getItem('refresh_token')).toBeNull();
+	});
+
+	it('D-AUTH-6: clears the session even when the request fails', async () => {
+		stubFetch(() => Promise.reject(new TypeError('Failed to fetch')));
+
+		await logout();
+
+		expect(session.accessToken).toBeNull();
+		expect(localStorage.getItem('refresh_token')).toBeNull();
 	});
 });
