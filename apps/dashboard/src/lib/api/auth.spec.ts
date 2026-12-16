@@ -130,7 +130,8 @@ describe('requestPasswordReset', () => {
 });
 
 describe('resetPassword', () => {
-	it('D-AUTH-7: posts email, code and new password and succeeds on 204', async () => {
+	it('D-AUTH-7: posts email, code and new password, succeeds on 204 and clears the session', async () => {
+		setTokens('old-access', 'old-refresh');
 		const calls: { url: string; body: unknown }[] = [];
 		stubFetch(async (req) => {
 			calls.push({ url: req.url, body: await req.json() });

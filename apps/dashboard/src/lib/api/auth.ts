@@ -53,7 +53,10 @@ export async function requestPasswordReset(email: string): Promise<AuthResult> {
 	}
 }
 
-/** D-AUTH-7 step 2 (AUTH-7). Each reset error code maps to its own message via `errorMessage`. */
+/**
+ * D-AUTH-7 step 2 (AUTH-7). Each reset error code maps to its own message via `errorMessage`.
+ * On success the API revokes all refresh tokens, so any local session is cleared too.
+ */
 export async function resetPassword(
 	email: string,
 	code: string,
@@ -63,7 +66,10 @@ export async function resetPassword(
 		const { response, error } = await publicApi.POST('/auth/password/reset', {
 			body: { email, code, new_password: newPassword }
 		});
-		if (response.ok) return { ok: true };
+		if (response.ok) {
+			clearSession();
+			return { ok: true };
+		}
 		return { ok: false, message: errorMessage(error?.code) };
 	} catch {
 		return { ok: false, message: errorMessage(undefined) };
