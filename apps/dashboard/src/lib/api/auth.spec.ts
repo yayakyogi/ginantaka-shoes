@@ -5,7 +5,7 @@ vi.mock('$app/navigation', () => ({ goto: vi.fn() }));
 vi.mock('$app/env/public', () => ({ PUBLIC_API_URL: 'http://api.test' }));
 
 import type { User } from '@ginantaka/api-client';
-import { login, logout } from './auth.ts';
+import { login, logout, requestPasswordReset, resetPassword } from './auth.ts';
 import { clearSession, session, setTokens } from './session.svelte.ts';
 
 const json = (body: unknown, status = 200) =>
@@ -102,5 +102,74 @@ describe('logout', () => {
 
 		expect(session.accessToken).toBeNull();
 		expect(localStorage.getItem('refresh_token')).toBeNull();
+	});
+});
+
+describe('requestPasswordReset', () => {
+	it('D-AUTH-7: posts the email and succeeds on 202', async () => {
+		const calls: { url: string; body: unknown }[] = [];
+		stubFetch(async (req) => {
+			calls.push({ url: req.url, body: await req.json() });
+			return new Response(null, { status: 202 });
+		});
+
+		await expect(requestPasswordReset('owner@test.id')).resolves.toEqual({ ok: true });
+		expect(calls).toEqual([
+			{ url: 'http://api.test/auth/password/forgot', body: { email: 'owner@test.id' } }
+		]);
+	});
+
+	it('D-GEN-1: a network failure shows the generic message', async () => {
+		stubFetch(() => Promise.reject(new TypeError('Failed to fetch')));
+
+		await expect(requestPasswordReset('owner@test.id')).resolves.toEqual({
+			ok: false,
+			message: 'Terjadi kesalahan, coba lagi'
+		});
+	});
+});
+
+describe('resetPassword', () => {
+	it('D-AUTH-7: posts email, code and new password, succeeds on 204 and clears the session', async () => {
+		setTokens('old-access', 'old-refresh');
+		const calls: { url: string; body: unknown }[] = [];
+		stubFetch(async (req) => {
+			calls.push({ url: req.url, body: await req.json() });
+			return new Response(null, { status: 204 });
+		});
+
+		await expect(resetPassword('owner@test.id', '123456', 'newsecret1')).resolves.toEqual({
+			ok: true
+		});
+		expect(calls).toEqual([
+			{
+				url: 'http://api.test/auth/password/reset',
+				body: { email: 'owner@test.id', code: '123456', new_password: 'newsecret1' }
+			}
+		]);
+		expect(session.accessToken).toBeNull();
+		expect(localStorage.getItem('refresh_token')).toBeNull();
+	});
+
+	it.each([
+		['RESET_CODE_INVALID', 400, 'Kode reset salah'],
+		['RESET_CODE_EXPIRED', 400, 'Kode reset sudah kedaluwarsa, minta kode baru'],
+		['RESET_TOO_MANY_ATTEMPTS', 429, 'Terlalu banyak percobaan, minta kode baru']
+	])('D-AUTH-7: %s shows its own message', async (code, status, message) => {
+		stubFetch(() => json({ code, message: 'x' }, status));
+
+		await expect(resetPassword('owner@test.id', '000000', 'newsecret1')).resolves.toEqual({
+			ok: false,
+			message
+		});
+	});
+
+	it('D-GEN-1: a network failure shows the generic message', async () => {
+		stubFetch(() => Promise.reject(new TypeError('Failed to fetch')));
+
+		await expect(resetPassword('owner@test.id', '123456', 'newsecret1')).resolves.toEqual({
+			ok: false,
+			message: 'Terjadi kesalahan, coba lagi'
+		});
 	});
 });
