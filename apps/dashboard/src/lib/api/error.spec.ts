@@ -6,6 +6,11 @@ describe('errorMessage', () => {
 		expect(errorMessage('INVALID_CREDENTIALS')).toBe('Email atau password salah');
 	});
 
+	it('D-CAT-1: maps CATEGORY_NAME_TAKEN and CATEGORY_NOT_FOUND', () => {
+		expect(errorMessage('CATEGORY_NAME_TAKEN')).toBe('Nama kategori sudah dipakai');
+		expect(errorMessage('CATEGORY_NOT_FOUND')).toBe('Kategori tidak ditemukan');
+	});
+
 	it('D-CAT-2: maps CATEGORY_IN_USE', () => {
 		expect(errorMessage('CATEGORY_IN_USE')).toBe('Kategori masih dipakai produk');
 	});
