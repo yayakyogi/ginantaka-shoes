@@ -5,6 +5,7 @@ const MESSAGES: Record<string, string> = {
 	RESET_CODE_EXPIRED: 'Kode reset sudah kedaluwarsa, minta kode baru',
 	RESET_TOO_MANY_ATTEMPTS: 'Terlalu banyak percobaan, minta kode baru',
 	CATEGORY_NAME_TAKEN: 'Nama kategori sudah dipakai',
+	CATEGORY_NOT_FOUND: 'Kategori tidak ditemukan',
 	CATEGORY_IN_USE: 'Kategori masih dipakai produk',
 	BRAND_NAME_TAKEN: 'Nama merek sudah dipakai',
 	BRAND_IN_USE: 'Merek masih dipakai produk',
